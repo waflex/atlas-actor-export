@@ -1,0 +1,35 @@
+name: Publicar versión de Foundry
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pruebas
+        run: node --test tests/*.test.mjs
+      - name: Validar manifiesto, crear ZIP
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const m=JSON.parse(fs.readFileSync("module.json","utf8"));
+            if (m.id!=="atlas-actor-export" || process.env.GITHUB_REF_NAME!=="v"+m.version || m.download!=="https://github.com/waflex/atlas-actor-export/releases/download/v"+m.version+"/atlas-actor-export.zip") throw new Error("Etiqueta o enlace de descarga incorrecto");
+            if (m.manifest!=="https://github.com/waflex/atlas-actor-export/releases/latest/download/module.json") throw new Error("Enlace del manifiesto incorrecto");
+          '
+          zip -r atlas-actor-export.zip module.json scripts README.md LICENSE
+      - name: Crear publicación sin sobrescribir versiones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "La publicación ya existe; no se sobrescribirá."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" module.json atlas-actor-export.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes --latest
