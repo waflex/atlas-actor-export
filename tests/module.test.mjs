@@ -21,12 +21,12 @@ const options=()=>{const opts=[];callbacks.get('getActorContextOptions')({},opts
 const settle=()=>new Promise(resolve=>setTimeout(resolve,30));
 test('DM-only manual export, world identity, and shared export disabled by default',()=>{
   let opts=options();assert.equal(opts.length,4);assert.equal(opts[0].visible(entry),true);assert.equal(opts[1].visible(entry),false);assert.equal(opts[2].visible(entry),false);opts[0].onClick(null,entry);
-  assert.equal(downloads.length,1);assert.equal(JSON.parse(downloads[0].json).world_id,'world');assert.match(downloads[0].name,/^atlas-actor-world-ABC-/);
+  assert.equal(downloads.length,1);assert.equal(JSON.parse(downloads[0].json).world_id,'world');assert.equal(downloads[0].name,"Probador - Atlas.json");assert.equal(JSON.parse(downloads[0].json).actor.id,"ABC");
   game.user.isGM=false;assert.equal(options().length,0);game.user.isGM=true;
 });
 test('opt-in sync creates private shared folder, debounces actor and item changes, and stops after disable',async()=>{
   settings.set('sharedEnabled',true);settings.set('autoEnabled',true);let opts=options();assert.equal(opts[2].visible(entry),true);opts[2].onClick(null,entry);await settle();
-  assert.equal(stored.length,1);assert.ok(calls.some(c=>c[0]==='configure'&&c[2]==='.atlas-exports'));assert.equal(stored[0].data.actor.id,'ABC');assert.equal(settings.get('autoActors')[0],'ABC');
+  assert.equal(stored.length,1);assert.ok(calls.some(c=>c[0]==='configure'&&c[2]==='.atlas-exports'));assert.equal(stored[0].data.actor.id,'ABC');assert.match(stored[0].name,/^atlas-actor-world-ABC-/);assert.equal(settings.get('autoActors')[0],'ABC');
   callbacks.get('updateActor')(actor);callbacks.get('updateItem')({parent:actor});callbacks.get('createItem')({actor});await new Promise(r=>setTimeout(r,2000));
   assert.equal(stored.length,2);
   game.users.activeGM.id='OTHER';callbacks.get('updateActor')(actor);await settle();assert.equal(stored.length,2);game.users.activeGM.id='GM';

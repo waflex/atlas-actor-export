@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {exportActor,normalizeFolder,snapshotFilename,visibleDescription} from '../scripts/exporter.mjs';
+import {exportActor,normalizeFolder,snapshotFilename,downloadFilename,visibleDescription} from '../scripts/exporter.mjs';
 const actor={id:'A123',name:'Quebramar',type:'character',flags:{secret:'DM-ONLY'},
 system:{abilities:{str:{value:14,mod:2,proficient:1,secret:'DM-ONLY'},dex:{value:17,mod:3}},attributes:{ac:{value:15,formula:'DM-ONLY'},hp:{value:30,max:40},prof:3,spellcasting:'int',spell:{dc:15,attack:7}},skills:{acr:{value:1,total:6},foo:{value:3}},details:{level:5,biography:{public:'Historia conocida.',value:'DM-ONLY',gm:'DM-ONLY'},race:{name:'Elfo',system:{secret:'DM-ONLY'}},background:{name:'Sabio',notes:'DM-ONLY'}},spells:{spell1:{value:3,max:4},pact:{value:1,max:2}},traits:{di:{value:new Set(['fire']),custom:'',note:'DM-ONLY'}}},
 items:{contents:[
@@ -89,3 +89,5 @@ test('preserves prepared attack, damage and save DC without rolling',()=>{
   const complex=items.find(i=>i.id==='complex').system.activities.a;assert.equal(complex.derivedAttackKnown,true);assert.equal(complex.derivedAttackBonus,null);
 });
 
+
+test("manual filename keeps the character name and removes invalid path characters",()=>{assert.equal(downloadFilename("Caelyra Élfica"),"Caelyra Élfica - Atlas.json");assert.equal(downloadFilename(" .. / Ka:yi?ras.* "),"Ka yi ras - Atlas.json");assert.equal(downloadFilename("   "),"Personaje - Atlas.json");assert.equal(downloadFilename("CON"),"CON - Atlas.json");});

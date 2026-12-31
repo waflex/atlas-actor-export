@@ -1,4 +1,4 @@
-import {exportActor,normalizeFolder,snapshotFilename} from './exporter.mjs';
+import {exportActor,normalizeFolder,snapshotFilename,downloadFilename} from './exporter.mjs';
 const ID='atlas-actor-export';
 const DOWNLOAD='Atlas: Descargar personaje (JSON)',FOLDER='Atlas: Exportar a carpeta compartida',ENABLE='Atlas: Activar sincronización de este personaje',DISABLE='Atlas: Desactivar sincronización de este personaje';
 const allowed=a=>game.user?.isGM===true&&game.system.id==='dnd5e'&&a?.type==='character';
@@ -7,14 +7,14 @@ const setting=key=>game.settings.get(ID,key);
 const selected=a=>setting('autoActors').includes(a?.id);
 const activeGM=()=>game.user?.isGM&&(game.users.activeGM?.id===game.user.id);
 const showError=e=>ui.notifications.error('Atlas: '+(e?.message??'No se pudo exportar.'));
-function payload(actor){
+function payload(actor,{manual=false}={}){
   if(!allowed(actor))throw Error('Solo el DM puede exportar personajes D&D 5e.');
   const data=exportActor(actor,{worldId:game.world.id});
-  return {filename:snapshotFilename(data.world_id,data.actor.id),json:JSON.stringify(data,null,2)+'\n'};
+  return {filename:manual?downloadFilename(data.actor.name):snapshotFilename(data.world_id,data.actor.id),json:JSON.stringify(data,null,2)+'\n'};
 }
 function download(actor){
   try{
-    const {filename,json}=payload(actor);
+    const {filename,json}=payload(actor,{manual:true});
     if(typeof foundry.utils.saveDataToFile!=='function')throw Error('La descarga de Foundry no está disponible.');
     foundry.utils.saveDataToFile(json,'application/json',filename);
   }catch(err){showError(err);}

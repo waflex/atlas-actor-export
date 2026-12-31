@@ -165,3 +165,9 @@ export function normalizeFolder(path){
 export function snapshotFilename(world,actor,now=new Date(),nonce=globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2)){
   return 'atlas-actor-'+safeId(world)+'-'+safeId(actor)+'-'+now.toISOString().replace(/[-:.]/g,'')+'-'+safeId(nonce).slice(0,12)+'.json';
 }
+
+export function downloadFilename(name){
+  // Human-readable manual filenames; snapshots keep stable machine identities.
+  const clean=Array.from(String(name??"").normalize("NFC").replace(/[\x00-\x1f\x7f<>:"/\\|?*]/g," ").replace(/\s+/g," ").trim().replace(/^[. ]+|[. ]+$/g,"")).slice(0,120).join("").trim();
+  return (clean||"Personaje")+" - Atlas.json";
+}
