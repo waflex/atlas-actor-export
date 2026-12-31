@@ -10,7 +10,7 @@ const showError=e=>ui.notifications.error('Atlas: '+(e?.message??'No se pudo exp
 function payload(actor,{manual=false}={}){
   if(!allowed(actor))throw Error('Solo el DM puede exportar personajes D&D 5e.');
   const data=exportActor(actor,{worldId:game.world.id});
-  return {filename:manual?downloadFilename(data.actor.name):snapshotFilename(data.world_id,data.actor.id),json:JSON.stringify(data,null,2)+'\n'};
+  return {filename:manual?downloadFilename(data.actor.name):snapshotFilename(data.world_id,data.actor.id,data.actor.name),json:JSON.stringify(data,null,2)+'\n'};
 }
 function download(actor){
   try{
@@ -94,4 +94,3 @@ Hooks.on('getActorDirectoryEntryContext',(html,options)=>{
 });
 Hooks.on('updateActor',actor=>schedule(actor));
 for(const event of ['createItem','updateItem','deleteItem'])Hooks.on(event,item=>schedule(item.actor??item.parent));
-

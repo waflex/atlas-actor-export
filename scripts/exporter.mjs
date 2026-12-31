@@ -162,12 +162,26 @@ export function normalizeFolder(path){
   if(p.length>180||!/^\.[A-Za-z0-9][A-Za-z0-9_-]*(?:\/[A-Za-z0-9][A-Za-z0-9_-]*)*$/.test(p))throw Error('Usa una ruta oculta relativa a Data, p. ej. .atlas-exports (sin rutas absolutas ni ../).');
   return p;
 }
-export function snapshotFilename(world,actor,now=new Date(),nonce=globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2)){
-  return 'atlas-actor-'+safeId(world)+'-'+safeId(actor)+'-'+now.toISOString().replace(/[-:.]/g,'')+'-'+safeId(nonce).slice(0,12)+'.json';
+export function snapshotFilename(world,actor,name,now=new Date(),nonce=globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2)){
+  // Exact machine suffix is stable across actor renames and old/new versions.
+  const suffix=' - atlas-actor-'+safeId(world)+'-'+safeId(actor)+'-'+now.toISOString().replace(/[-:.]/g,'')+'-'+safeId(nonce).slice(0,12)+'.json';
+  const encoder=new TextEncoder(),maxChars=240-suffix.length,maxBytes=255-encoder.encode(suffix).length;
+  // Preserve Unicode code points, but remove filesystem/hidden control characters.
+  const clean=String(name??"").normalize("NFC").replace(/[\x00-\x1f\x7f<>:"/\\|?*\p{Cf}]/gu," ").replace(/\s+/g," ").trim().replace(/^[. ]+|[. ]+$/g,"")||"Personaje";
+  let prefix="",used=0;
+  for(const c of clean){
+    const size=encoder.encode(c).length;
+    if(prefix.length+c.length>maxChars||used+size>maxBytes)break;
+    prefix+=c;used+=size;
+  }
+  prefix=prefix.trim().replace(/^[. ]+|[. ]+$/g,"");
+  // Safe identifiers are restricted to 80 ASCII characters, so this fallback
+  // always fits; never shorten or alter the identity/timestamp suffix.
+  return (prefix||"Personaje")+suffix;
 }
 
 export function downloadFilename(name){
-  // Human-readable manual filenames; snapshots keep stable machine identities.
+  // Manual download display names stay independent of snapshot identity.
   const clean=Array.from(String(name??"").normalize("NFC").replace(/[\x00-\x1f\x7f<>:"/\\|?*]/g," ").replace(/\s+/g," ").trim().replace(/^[. ]+|[. ]+$/g,"")).slice(0,120).join("").trim();
   return (clean||"Personaje")+" - Atlas.json";
 }

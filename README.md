@@ -22,7 +22,7 @@ Incluye atributos, habilidades, puntos de golpe, CA, competencia, equipo identif
 
 ## Carpeta compartida y sincronización (optativas)
 
-El modo normal descarga el archivo en tu navegador como `Nombre del personaje - Atlas.json`. Las instantáneas de carpeta compartida mantienen el identificador técnico para sincronizar sin confundir personajes con nombres iguales. Para sincronizar con una instancia de Atlas que administra el DM:
+El modo normal descarga el archivo en tu navegador como `Nombre del personaje - Atlas.json`. Las instantáneas de carpeta compartida comienzan por el nombre legible del personaje: `Nombre del personaje - atlas-actor-<mundo>-<actor>-<fechaUTC>-<token>.json`. Conservan el identificador técnico completo para sincronizar sin confundir personajes con nombres iguales. Requieren una versión de Atlas compatible con este formato; los archivos anteriores también se conservan. Para sincronizar con una instancia de Atlas que administra el DM:
 
 - Habilita **Carpeta compartida** en la configuración del módulo. El valor predeterminado es .atlas-exports, relativo al directorio Data de Foundry. La carpeta debe empezar por punto.
 - Desde el menú contextual de un actor, selecciona **Atlas: Exportar a carpeta compartida**.

@@ -2,7 +2,7 @@
   "id": "atlas-actor-export",
   "title": "Atlas · Exportador de personajes",
   "description": "Exportación JSON de personajes D&D 5e para Atlas. Solo DM; sin datos privados.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "authors": [
     {
       "name": "waflex",
@@ -29,7 +29,7 @@
   },
   "url": "https://github.com/waflex/atlas-actor-export",
   "manifest": "https://github.com/waflex/atlas-actor-export/releases/latest/download/module.json",
-  "download": "https://github.com/waflex/atlas-actor-export/releases/download/v0.1.4/atlas-actor-export.zip",
+  "download": "https://github.com/waflex/atlas-actor-export/releases/download/v0.1.5/atlas-actor-export.zip",
   "license": "LICENSE",
   "readme": "README.md",
   "bugs": "https://github.com/waflex/atlas-actor-export/issues"

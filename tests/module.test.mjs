@@ -26,7 +26,7 @@ test('DM-only manual export, world identity, and shared export disabled by defau
 });
 test('opt-in sync creates private shared folder, debounces actor and item changes, and stops after disable',async()=>{
   settings.set('sharedEnabled',true);settings.set('autoEnabled',true);let opts=options();assert.equal(opts[2].visible(entry),true);opts[2].onClick(null,entry);await settle();
-  assert.equal(stored.length,1);assert.ok(calls.some(c=>c[0]==='configure'&&c[2]==='.atlas-exports'));assert.equal(stored[0].data.actor.id,'ABC');assert.match(stored[0].name,/^atlas-actor-world-ABC-/);assert.equal(settings.get('autoActors')[0],'ABC');
+  assert.equal(stored.length,1);assert.ok(calls.some(c=>c[0]==='configure'&&c[2]==='.atlas-exports'));assert.equal(stored[0].data.actor.id,'ABC');assert.match(stored[0].name,/^Probador - atlas-actor-world-ABC-/);assert.equal(settings.get('autoActors')[0],'ABC');
   callbacks.get('updateActor')(actor);callbacks.get('updateItem')({parent:actor});callbacks.get('createItem')({actor});await new Promise(r=>setTimeout(r,2000));
   assert.equal(stored.length,2);
   game.users.activeGM.id='OTHER';callbacks.get('updateActor')(actor);await settle();assert.equal(stored.length,2);game.users.activeGM.id='GM';
